@@ -21,10 +21,15 @@ const create = catchError(async(req, res)=>{
         attributes: ['userId', 'productId', 'quantity'],
         raw: true,
     })
+
+    if(!cart.length) {
+        return res.status(400).json({ message: "Cart is empty, nothing to purchase" });
+    }
+
     const purchases = await Purchase.bulkCreate(cart)
     await Cart.destroy({where: {userId: req.user.id}})
 
-    return res.json(purchases)
+    return res.status(201).json(purchases)
 });
 
 module.exports = {
